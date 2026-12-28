@@ -2,16 +2,16 @@
     "python-envs.defaultEnvManager": "ms-python.python:conda",
     "python-envs.defaultPackageManager": "ms-python.python:conda",
     "python.analysis.autoImportCompletions": true,
+    "python.analysis.extraPaths": ["${workspaceFolder}/model_lab"],
     "python.REPL.enableREPLSmartSend": false,
 
-    "cmake.sourceDirectory": "${workspaceFolder}/cpp_gateway",
-    "cmake.buildDirectory": "${workspaceFolder}/cpp_gateway/build",
-    "cmake.configureOnOpen": true,
+    "cmake.sourceDirectory": "${workspaceFolder}/model_lab/application/gateway",
+    "cmake.buildDirectory": "${workspaceFolder}/model_lab/build/gateway",
+    "cmake.configureOnOpen": false,
     "cmake.exportCompileCommandsFile": true,
 
     "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
-    "C_Cpp.default.compileCommands": "${workspaceFolder}/cpp_gateway/build/compile_commands.json",
+    "C_Cpp.default.compileCommands": "${workspaceFolder}/model_lab/build/gateway/compile_commands.json",
     "C_Cpp.default.intelliSenseMode": "linux-gcc-x64",
-    "C_Cpp.default.compilerPath": "/usr/bin/g++",
     "cmake.ignoreCMakeListsMissing": true
 }

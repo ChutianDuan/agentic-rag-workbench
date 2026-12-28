@@ -1,0 +1,6 @@
+# Only K&K dataset loading needs huggingface_hub. Match the existing API stack.
+huggingface-hub==0.36.2
+# Multipart file uploads and SSE requests for the RAG application.
+requests>=2.32,<3
+# Requests wraps streaming read timeouts from its urllib3 transport.
+urllib3>=1.26,<3

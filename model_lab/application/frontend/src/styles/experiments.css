@@ -1,0 +1,102 @@
+.training-chart { padding: 1rem 1.32rem .85rem; }
+.chart-header { display: flex; justify-content: space-between; align-items: center; gap: 1.2rem; margin-bottom: 1rem; }
+.chart-header .segmented button { min-width: 6.5rem; }
+.chart-legend { display: flex; gap: 1.7rem; }
+.chart-legend button { display: inline-flex; gap: .65rem; justify-content: center; align-items: center; white-space: nowrap; font-size: 1rem; font-weight: 520; padding: .25rem 0; }
+.chart-legend button:disabled { opacity: 1; cursor: default; }
+.chart-legend button[aria-pressed="false"] { opacity: .48; }
+.chart-legend button span { width: 1.76rem; height: 4px; border-radius: 3px; }
+.plot { position: relative; width: 100%; height: clamp(270px, 32vh, 380px); min-width: 0; }
+.plot svg { font-size: .95rem; color: var(--muted); font-weight: 420; display: block; cursor: crosshair; overflow: visible; touch-action: pan-y; }
+.plot text { fill: currentColor; }
+.gridline, .cursor-line { stroke: #d0d5df; stroke-dasharray: 4 4; }
+.cursor-line { stroke: #72798c; }
+.axis { stroke: #a6aab6; }
+.axis-title { color: var(--muted); text-align: center; font-size: .98rem; }
+.plot-tip { position: absolute; top: .85rem; min-width: 220px; background: #fff; color: var(--text); border-radius: 8px; border: 1px solid var(--line); box-shadow: 0 5px 22px #12173918; padding: .72rem; font-size: .82rem; pointer-events: none; }
+.plot-tip > div { display: flex; gap: .5rem; align-items: center; }
+.plot-tip > div + div { margin-top: .38rem; }
+.plot-tip b { margin-left: auto; }
+.plot-tip i, .swatch { width: .7rem; height: .7rem; border-radius: 3px; flex: none; }
+.records { margin-top: 1.95rem; }
+.training-table th, .training-table td { padding-left: 1.44rem; }
+.training-table th { font-size: .98rem; }
+.training-table td { font-size: 1.04rem; }
+.training-table td:first-child { width: 26.5%; }
+.training-table td:last-child { text-align: right; color: var(--muted); }
+.experiment-name { display: inline-flex; gap: .86rem; align-items: center; font-weight: 570; max-width: 23rem; text-overflow: ellipsis; overflow: hidden; vertical-align: middle; }
+.swatch { display: inline-block; width: 1rem; height: 1rem; }
+.swatch-0 { background: var(--teal); }
+.swatch-1 { background: var(--series); }
+.swatch-2 { background: var(--orange); }
+.rotate { transform: rotate(90deg); }
+.training-table .detail-row td { background: #fafbfe; white-space: normal; text-align: left; padding: 1.25rem 1.45rem; color: var(--text); }
+.detail-row .hint { margin-top: 1rem; }
+.summary-panel .values { border-block: 1px solid var(--line); padding-block: 1.35rem; margin-block: 1.25rem; }
+.summary-panel .text-link { margin-top: 1.3rem; }
+@media (max-width: 1150px) {
+  .chart-header .segmented button { min-width: auto; padding-inline: .75rem; }
+  .training-table td, .training-table th { padding-inline: .82rem; }
+}
+@media (max-width: 790px) {
+  .chart-header { display: grid; grid-template-columns: auto 1fr; gap: 1rem .55rem; }
+  .chart-header .segmented { grid-column: 1 / -1; }
+  .chart-legend { justify-content: flex-end; gap: .78rem; flex-wrap: wrap; }
+  .chart-legend button { font-size: .9rem; gap: .39rem; }
+  .chart-legend button span { width: 1.14rem; height: 3px; }
+  .plot { height: 254px; }
+  .plot svg { font-size: .83rem; }
+  .axis-title { font-size: .89rem; }
+  .records { margin-top: 1.6rem; }
+}
+@media (max-width: 620px) {
+  .panel.training-chart { padding: .94rem .8rem .75rem; }
+  .chart-header { margin-bottom: .65rem; }
+  .chart-header .segmented button { padding-inline: .38rem; }
+  .training-table th:nth-child(2), .training-table td:nth-child(2),
+  .training-table th:nth-child(3), .training-table td:nth-child(3),
+  .training-table th:nth-child(6), .training-table td:nth-child(6) { display: none; }
+  .training-table th, .training-table td { font-size: .87rem; padding-inline: .45rem; }
+  .training-table td:first-child { width: 44%; }
+  .experiment-name { white-space: normal; gap: .47rem; overflow-wrap: anywhere; }
+  .swatch { width: .7rem; height: .7rem; }
+  .training-table .detail-row td { padding: .93rem; }
+}
+@media (max-width: 360px) {
+  .chart-header h2 { font-size: 1.13rem; }
+  .chart-legend { gap: .56rem; }
+  .chart-legend button { font-size: .8rem; }
+  .chart-legend button span { width: .85rem; }
+}
+
+.score-panel .section-heading, .summary-panel .section-heading { flex-wrap: wrap; }
+.actions select.cutoff { width: auto; min-height: 2.55rem; padding-block: .38rem; font-size: .94rem; }
+.score-rows { display: flex; flex-direction: column; gap: 1.5rem; margin: 2.1rem 0; }
+.score-row { display: grid; grid-template-columns: 8rem 1fr 5.6rem; align-items: center; gap: .85rem; }
+.score-row > span { font-weight: 510; color: var(--text); }
+.score-row > div { height: 1.15rem; background: var(--hover); border-radius: 4px; overflow: hidden; }
+.score-row i { display: block; height: 100%; border-radius: inherit; transition: width .28s; }
+.score-row strong { text-align: right; }
+.score-panel .hint { padding-top: .95rem; border-top: 1px solid var(--line); }
+.report-results td:first-child { font-weight: 620; }
+.report-results tr:hover { background: var(--surface); }
+.report-results :is(th, td):not(:first-child) { text-align: right; }
+.matrices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 2rem; margin: 1.55rem 0 1.45rem; }
+.matrices table { border-spacing: 4px; border-collapse: separate; margin-top: .72rem; table-layout: fixed; white-space: normal; }
+.matrices th, .matrices td { text-align: center; border-radius: 6px; border: none; padding: .72rem .3rem; }
+.matrices td { font-weight: 650; font-size: 1.32rem; color: #2e307b; }
+@media (min-width: 621px) { .phone-value { display: none; } }
+@media (max-width: 620px) {
+  .score-panel .actions { gap: .53rem; width: 100%; }
+  .score-panel .segmented { flex: auto; }
+  .score-panel .segmented button { padding-inline: .42rem; font-size: .89rem; }
+  .score-rows { margin: 1.5rem 0; gap: 1.08rem; }
+  .score-row { grid-template-columns: 5.1rem 1fr 4.6rem; font-size: .9rem; gap: .42rem; }
+  .score-row > div { height: .8rem; }
+  .score-panel .hint { font-size: .86rem; }
+  .summary-panel h2 { font-size: 1.24rem; }
+  .summary-panel .values { gap: .95rem; }
+  .matrices { gap: 1.12rem; }
+  .report-results :is(th, td):first-child { position: sticky; left: 0; background-color: #f4f6fa; }
+  .report-results td:first-child { background-color: #fafbfe; }
+}

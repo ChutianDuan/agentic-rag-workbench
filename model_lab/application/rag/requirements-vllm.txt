@@ -1,0 +1,8 @@
+# Install this in the separate vLLM runtime environment, for example:
+#   conda create -n vllm-qwen35 python=3.11
+#   conda activate vllm-qwen35
+#   pip install -r application/rag/requirements-vllm.txt
+#
+# Keep vLLM isolated from rag-api because its torch/CUDA dependency set often
+# differs from sentence-transformers used by the RAG API and worker.
+vllm

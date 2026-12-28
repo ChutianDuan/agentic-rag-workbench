@@ -1,5 +1,7 @@
 .DS_Store
 .env
+.env.*
+!.env.example
 .venv/
 __pycache__/
 *.pyc
@@ -9,18 +11,21 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 
-frontend/node_modules/
-frontend/dist/
+node_modules/
+dist/
 *.tsbuildinfo
 
-build/
-cpp_gateway/build/
+# Local assets and run outputs never belong in the code repository.
+/model_lab/assets/*
+!/model_lab/assets/README.md
+/model_lab/runs/
+/model_lab/data/*
+!/model_lab/data/README.md
 
+build/
 logs/
 .run/
-data/uploads/
-data/indexes/
-cpp_gateway/uploads/
+/model_lab/application/gateway/uploads/
 
 redisErr
 redisOk

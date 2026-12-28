@@ -1,0 +1,3 @@
+# Optional hybrid recall, application embeddings, reranking and answer usage.
+-r ../application/rag/requirements.txt
+faiss-cpu>=1.8,<2
