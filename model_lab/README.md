@@ -1,8 +1,15 @@
-# Model Lab
+# Model Lab · 工程指南
 
-在一个工程里准备数据、微调检索和意图模型、评测模型表现，再把选定模型接入知识问答。工作台同时展示历史实验和当前服务状态，训练与评测由可复现的命令行入口执行。
+在工作台里展开任一实验，可以查看样本数、学习率与最佳验证步数。选择 **配置训练** 生成命令，在对应的 Python 环境运行，再把新日志导回同一张图比较。
 
-[文档导航](docs/README.md) · [架构](docs/architecture.md) · [环境配置](docs/environment.md) · [工作台](docs/workbench.md) · [API](docs/api.md) · [验收指南](docs/validation.md)
+[快速体验](#快速体验) · [推理性能](#推理性能) · [技术手册](docs/README.md) · [架构](docs/architecture.md) · [环境配置](docs/environment.md) · [API](docs/api.md) · [验收指南](docs/validation.md)
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/images/workbench/training-mobile.png">
+  <img src="docs/images/workbench/training.png" width="100%" alt="Model Lab 模型微调工作台，显示基础微调和难负例微调的训练损失曲线、步数及验证准确率">
+</picture>
+
+上图为两次独立计步的历史训练，基础微调完成 **5,292** 步，难负例微调完成 **9,677** 步。两阶段使用不同的训练样本和间隔参数，选择模型时应在[同一候选池比较排名](docs/retrieval_training.md#7-历史实验复盘)。
 
 ## 从目标出发
 
@@ -25,7 +32,7 @@ npm --prefix application/frontend ci
 npm --prefix application/frontend run dev -- --host 127.0.0.1
 ```
 
-打开终端显示的地址，通常为 [本地工作台](http://127.0.0.1:5173/)。在“模型微调”切换损失、验证准确率和学习率，在“测试评估”查看不同 K 值、吞吐与首字延迟。离线可导入本机训练日志和支持的 JSON 报告。浏览器关闭后不保留导入内容。问答、文档、任务和监控需要连接真实网关。
+打开终端显示的地址，通常为 [本地工作台](http://127.0.0.1:5173/)。在“模型微调”切换损失、验证准确率和学习率，在“测试评估”查看[不同 K 值下的排名](docs/images/workbench/evaluation.png)、吞吐与首字延迟。离线可导入本机训练日志和支持的 JSON 报告。刷新页面或关闭标签页会清除导入内容。问答、文档、任务和监控需要连接真实网关。
 
 ### 准备一次实验
 
@@ -57,6 +64,36 @@ curl -sS http://127.0.0.1:8080/health
 
 “工作台设置”中验证连接并创建用户，在“文档库”上传短文档，等解析和向量化两个任务完成后进入“知识问答”。[逐页示例](docs/workbench.md)给出可复核的问题、片段和回答。服务管理命令见[脚本速查](scripts/README.md)。
 
+## 推理性能
+
+本次用单张 RTX 3090 在 vLLM 0.28.0 上运行 Qwen2.5-7B-Instruct。预热 1 次后，每档发出 2 个请求，每个请求实际输出 16 个 token，共 **8/8** 成功。下表为一次短测，适合检查部署与评测流程。评估持续负载需要扩大样本量。
+
+| 实际输入 token | 并发 | 输出吞吐 tok/s | TTFT 中位数 |
+| ---: | ---: | ---: | ---: |
+| 127 | 1 | 44.86 | 59 ms |
+| 127 | 2 | **83.86** | 65 ms |
+| 507 | 1 | 37.25 | 132 ms |
+| 507 | 2 | **57.93** | 190 ms |
+
+吞吐按同一档所有成功请求的输出 token 总数除以该档运行时间计算。TTFT 为客户端收到首个输出 token 的耗时。在 507 token 输入下，并发从 1 提高到 2，整组吞吐增加，首个 token 的等待时间也变长。
+
+<details>
+<summary>展开工作台中的推理实测报告与复现命令</summary>
+
+![推理性能页导入本次 7B 报告，对照四组请求的吞吐和延迟](docs/images/workbench/inference.png)
+
+先按[部署指南](docs/model_deployment.md)启动对应的 vLLM 服务，并在当前终端设置 `VLLM_BASE_URL`。下面的输入长度为目标值，分词后的实际长度见输出 JSON。
+
+```bash
+python -m evaluation.benchmark_vllm \
+  --context-lengths 128,512 --concurrencies 1,2 \
+  --requests-per-case 2 --output-tokens 16 --top-logprobs 0
+```
+
+在 **测试评估 → 导入报告** 中选择生成的 JSON，切换吞吐量、首字延迟和 P95 延迟。[性能矩阵说明](docs/model_evaluation.md#性能矩阵)给出采样与计算方法。
+
+</details>
+
 ## 如何判断结果
 
 | 观察 | 数据来源与解释 |
@@ -66,6 +103,8 @@ curl -sS http://127.0.0.1:8080/health
 | 两步路由训练可保存、加载并响应服务请求 | [意图微调](docs/intent_training.md)，小样本用于验证执行路径。上线前要独立评估误路由和调用成本 |
 
 ## 回归检查
+
+本次验收通过 **672 项 Python 测试、11 项前端测试及 4 项 C++ 测试**。开发与生产构建均使用 Chromium 检查了 7 个页面和 5 种视口宽度。未配置本地模型时，依赖真实分词器的测试会跳过。
 
 ```bash
 bash scripts/ci_smoke.sh

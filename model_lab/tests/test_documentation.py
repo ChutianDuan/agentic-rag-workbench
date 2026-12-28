@@ -8,7 +8,10 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = [ROOT / "README.md", ROOT / "scripts/README.md", ROOT / "assets/README.md",
-         *sorted((ROOT / "docs").glob("*.md"))]
+         ROOT / "data/README.md", *sorted((ROOT / "docs").glob("*.md"))]
+REPO_HOME = ROOT.parent / "README.md"
+if ROOT.name == "model_lab" and REPO_HOME.is_file():
+    PAGES.append(REPO_HOME)
 BLOCK = re.compile(r"^```(\w*)[^\n]*\n(.*?)^```[ \t]*$", re.M | re.S)
 
 
@@ -23,12 +26,14 @@ def test_local_links_and_headings():
         }
     for page in PAGES:
         content = BLOCK.sub("", page.read_text(encoding="utf-8"))
-        for link in re.findall(r"\[[^\]\n]*\]\(([^)\n]+)\)", content):
+        links = re.findall(r"\[[^\]\n]*\]\(([^)\n]+)\)", content)
+        links += re.findall(r'<(?:a|img|source)\b[^>]*?\s(?:href|src|srcset)="([^"]+)"', content)
+        for link in links:
             parts = urlsplit(link)
             if parts.scheme or parts.netloc:
                 continue
             target = (page.parent / unquote(parts.path)).resolve() if parts.path else page
-            if not target.is_relative_to(ROOT) or not target.exists():
+            if not target.exists() or (target != page and not target.is_relative_to(ROOT)):
                 errors.append(f"{page.name}: missing {link}")
             elif parts.fragment and unquote(parts.fragment) not in titles.get(target, set()):
                 errors.append(f"{page.name}: heading not found {link}")
