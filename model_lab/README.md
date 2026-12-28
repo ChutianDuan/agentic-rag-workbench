@@ -1,8 +1,8 @@
-# Model Lab · 工程指南
+# 工程指南
 
-在工作台里展开任一实验，可以查看样本数、学习率与最佳验证步数。选择 **配置训练** 生成命令，在对应的 Python 环境运行，再把新日志导回同一张图比较。
+在 Model Lab 工作台里展开任一实验，可以查看样本数、学习率与最佳验证步数。选择 **配置训练** 生成命令，在对应的 Python 环境运行，再把新日志导回同一张图比较。
 
-[快速体验](#快速体验) · [推理性能](#推理性能) · [技术手册](docs/README.md) · [架构](docs/architecture.md) · [环境配置](docs/environment.md) · [API](docs/api.md) · [验收指南](docs/validation.md)
+[快速体验](#快速体验) · [性能](#推理性能) · [技术手册](docs/README.md) · [API](docs/api.md)
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/images/workbench/training-mobile.png">
@@ -13,11 +13,9 @@
 
 ## 从目标出发
 
-| 目标 | 实现 | 实践 |
-| --- | --- | --- |
-| 模型微调 | [training/retrieval](training/retrieval/) · [training/intent_router](training/intent_router/) | [从语料构建三元组与两阶段 LoRA](docs/retrieval_training.md) · [Qwen 意图路由训练](docs/intent_training.md) |
-| 模型测试与评估 | [evaluation](evaluation/) | [生成性能、逻辑推理与服务评测](docs/model_evaluation.md) · [实验压测](docs/performance_test_guide.md) |
-| 模型应用与部署 | [知识问答](application/rag/) · [网关](application/gateway/) · [工作台](application/frontend/) · [数据库](application/db/) | [模型接入与部署](docs/model_deployment.md) · [Agent 运行过程](docs/agent.md) · [监控](docs/monitoring_metrics.md) |
+- **模型微调**　按[两阶段 LoRA 指南](docs/retrieval_training.md)构建三元组，训练[检索模型](training/retrieval/)。也可[微调 Qwen](docs/intent_training.md)，让[路由器](training/intent_router/)判断请求适合交给大模型还是小模型。
+- **测试评估**　使用[评测工具](evaluation/)检查[模型与服务质量](docs/model_evaluation.md)，再比较[不同并发下的吞吐与延迟](docs/performance_test_guide.md)。
+- **应用与部署**　从[系统架构](docs/architecture.md)了解[工作台](application/frontend/)、[网关](application/gateway/)、[知识问答](application/rag/)和[数据库](application/db/)如何协作。完成[模型接入](docs/model_deployment.md)后，跟踪 [Agent 执行过程](docs/agent.md)与[服务指标](docs/monitoring_metrics.md)。
 
 `model_lab/` 是唯一工程根，下文命令均在此目录运行。原 Qwen 和 NLP 的代码已按功能合并，模型、数据、检查点和原始报告见[本地资源清单](assets/README.md)。本机权重与业务数据库不随 Git 提交。
 
@@ -25,11 +23,12 @@
 
 ### 浏览实验记录
 
-使用 Node.js 22.13 以上的 22.x 和 npm。首次安装依赖后可只启动工作台。
+使用 Node.js 22.x（至少 22.13）和 npm。在 `model_lab/` 目录打开一个独立终端，启动工作台。
 
 ```bash
-npm --prefix application/frontend ci
-npm --prefix application/frontend run dev -- --host 127.0.0.1
+cd application/frontend
+npm ci
+npm run dev
 ```
 
 打开终端显示的地址，通常为 [本地工作台](http://127.0.0.1:5173/)。在“模型微调”切换损失、验证准确率和学习率，在“测试评估”查看[不同 K 值下的排名](docs/images/workbench/evaluation.png)、吞吐与首字延迟。离线可导入本机训练日志和支持的 JSON 报告。刷新页面或关闭标签页会清除导入内容。问答、文档、任务和监控需要连接真实网关。
@@ -68,14 +67,14 @@ curl -sS http://127.0.0.1:8080/health
 
 本次用单张 RTX 3090 在 vLLM 0.28.0 上运行 Qwen2.5-7B-Instruct。预热 1 次后，每档发出 2 个请求，每个请求实际输出 16 个 token，共 **8/8** 成功。下表为一次短测，适合检查部署与评测流程。评估持续负载需要扩大样本量。
 
-| 实际输入 token | 并发 | 输出吞吐 tok/s | TTFT 中位数 |
+| 输入 | 并发 | tok/s | TTFT |
 | ---: | ---: | ---: | ---: |
 | 127 | 1 | 44.86 | 59 ms |
 | 127 | 2 | **83.86** | 65 ms |
 | 507 | 1 | 37.25 | 132 ms |
 | 507 | 2 | **57.93** | 190 ms |
 
-吞吐按同一档所有成功请求的输出 token 总数除以该档运行时间计算。TTFT 为客户端收到首个输出 token 的耗时。在 507 token 输入下，并发从 1 提高到 2，整组吞吐增加，首个 token 的等待时间也变长。
+输入为实际 token 数。输出吞吐（tok/s）为同一档所有成功请求的输出 token 总数除以该档运行时间。TTFT 取客户端等到首个输出 token 的耗时中位数。在 507 token 输入下，并发从 1 提高到 2，整组吞吐增加，首个 token 的等待时间也变长。
 
 <details>
 <summary>展开工作台中的推理实测报告与复现命令</summary>

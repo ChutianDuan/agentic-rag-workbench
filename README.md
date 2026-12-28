@@ -5,8 +5,7 @@
 <p align="center">
   <a href="#快速体验">快速体验</a> ·
   <a href="model_lab/README.md">工程指南</a> ·
-  <a href="model_lab/docs/workbench.md">工作台教程</a> ·
-  <a href="model_lab/docs/architecture.md">系统架构</a> ·
+  <a href="model_lab/docs/workbench.md">工作台</a> ·
   <a href="model_lab/docs/api.md">API</a>
 </p>
 
@@ -15,28 +14,38 @@
   <img src="model_lab/docs/images/workbench/evaluation.png" width="100%" alt="Model Lab 测试评估工作台，KaLM 基座、基础微调与难负例微调的 Recall@1 依次为 72.96%、82.22%、88.48%">
 </picture>
 
-## 两阶段 LoRA 的检索效果
+## 两阶段 LoRA 检索效果
 
-在 DuReader 的 **1,727 条查询**中，KaLM-Embedding-0.5B 经基础微调（阶段 1）和难负例微调（阶段 2）后，首位命中从 1,260 次增至 **1,528 次**，Recall@1 提高了 **15.52 个百分点**。
+用 DuReader 的 **1,727 条查询**复评 KaLM-Embedding-0.5B。两阶段微调后，首位命中净增 **268 次**，Recall@1 提高了 **15.52 个百分点**。
 
-| 指标 | 基座 | 阶段 1 | 阶段 2 |
-| :--- | ---: | ---: | ---: |
-| 首位命中 | 1,260 | 1,420 | **1,528** |
-| Recall@1 | 72.96% | 82.22% | **88.48%** |
-| Recall@10 | 98.20% | 95.66% | **98.78%** |
-| MRR@10 | 0.8452 | 0.8760 | **0.9291** |
-| NDCG@10 | 0.8803 | 0.8961 | **0.9440** |
+| 指标 | 基座 | 微调后 |
+| :--- | ---: | ---: |
+| 命中数 | 1,260 | **1,528** |
+| R@1 | 72.96% | 88.48% |
+| R@10 | 98.20% | 98.78% |
+| MRR | 0.8452 | 0.9291 |
+| NDCG | 0.8803 | 0.9440 |
 
-两个微调阶段的三元组准确率同为 91.08%，阶段 2 仍多命中了 108 次首位结果。只检查单个负例，容易漏掉这种排名变化。
+命中数指把标注正例排在第一位的查询数。R@K 表示前 K 条结果的召回率，MRR 和 NDCG 均按前 10 条结果计算。
+
+**难负例带来了什么？** 基础微调后，首位命中升至 1,420 次（82.22%），但 Recall@10 降至 95.66%。加入难负例继续训练后，首位又多命中 108 次，Recall@10 也超过了基座。
+
+<details>
+<summary>三元组准确率同为 91.08%，排名为何不同？</summary>
+
+三元组准确率只检查正例能否排在配对的负例前面。把同一个正例放回完整候选池，排在它前面的文档数量可能已经变化。从阶段 1 到阶段 2，MRR@10 从 0.8760 升至 0.9291，NDCG@10 从 0.8961 升至 0.9440。
+
+</details>
 
 这组历史复评使用弱监督标签和同一批 **3,445 篇去重候选**，结果仅适用于该候选池。可查看[工作台数据](model_lab/application/frontend/src/experiments/history.json)、[训练曲线](model_lab/docs/images/workbench/training.png)和[逐条复核方法](model_lab/docs/history.md)。
 
 ## 快速体验
 
-从仓库根目录运行以下命令。只浏览训练和评估记录时，准备 Node.js 22.13 以上的 22.x 和 npm 即可，无需下载模型或启动数据库。
+从仓库根目录运行以下命令。浏览训练和评估记录只需 Node.js 22.x（至少 22.13）和 npm，无需下载模型或启动数据库。
 
 ```bash
-cd model_lab/application/frontend
+cd model_lab
+cd application/frontend
 npm ci
 npm run dev
 ```
@@ -62,6 +71,6 @@ npm run dev
 | 评估 | [评测工具](model_lab/evaluation/) · [推理性能实测](model_lab/README.md#推理性能) · [评测方法](model_lab/docs/model_evaluation.md) |
 | 应用与部署 | [RAG 与 Agent](model_lab/application/rag/) · [C++ 网关](model_lab/application/gateway/) · [React 工作台](model_lab/application/frontend/) · [环境配置](model_lab/docs/environment.md) |
 
-[技术手册](model_lab/docs/README.md) · [本地资源清单](model_lab/assets/README.md) · [业务数据说明](model_lab/data/README.md) · [验收指南](model_lab/docs/validation.md)
+[技术手册](model_lab/docs/README.md) · [系统架构](model_lab/docs/architecture.md) · [本地资源清单](model_lab/assets/README.md) · [业务数据说明](model_lab/data/README.md) · [验收指南](model_lab/docs/validation.md)
 
 模型权重、训练语料、上传原件与本地索引不随仓库分发。
