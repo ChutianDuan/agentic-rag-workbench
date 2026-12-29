@@ -9,10 +9,9 @@
   <a href="model_lab/docs/api.md">API</a>
 </p>
 
-<picture>
-  <source media="(max-width: 600px)" srcset="model_lab/docs/images/workbench/evaluation-mobile.png">
-  <img src="model_lab/docs/images/workbench/evaluation.png" width="100%" alt="Model Lab 测试评估工作台，KaLM 基座、基础微调与难负例微调的 Recall@1 依次为 72.96%、82.22%、88.48%">
-</picture>
+<a href="model_lab/docs/images/model-lab-agentic-rag.png?raw=true">
+  <img src="model_lab/docs/images/model-lab-agentic-rag-preview.webp" width="100%" alt="Model Lab · Agentic RAG 系统架构图。KaLM 经两阶段 LoRA 微调和检索评估后，用同一版模型编码文档和查询。Agent 从 LanceDB 检索证据，由生成模型给出带引用的回答。">
+</a>
 
 ## 两阶段 LoRA 检索效果
 
@@ -29,6 +28,11 @@
 命中数指把标注正例排在第一位的查询数。R@K 表示前 K 条结果的召回率，MRR 和 NDCG 均按前 10 条结果计算。
 
 **难负例带来了什么？** 基础微调后，首位命中升至 1,420 次（82.22%），但 Recall@10 降至 95.66%。加入难负例继续训练后，首位又多命中 108 次，Recall@10 也超过了基座。
+
+<picture>
+  <source media="(max-width: 600px)" srcset="model_lab/docs/images/workbench/evaluation-mobile.png">
+  <img src="model_lab/docs/images/workbench/evaluation.png" width="100%" alt="Model Lab 测试评估工作台，KaLM 基座、基础微调与难负例微调的 Recall@1 依次为 72.96%、82.22%、88.48%">
+</picture>
 
 <details>
 <summary>三元组准确率同为 91.08%，排名为何不同？</summary>
